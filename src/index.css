@@ -2234,6 +2234,21 @@ body::before {
   flex-wrap: wrap;
 }
 
+.setup-preview {
+  display: block;
+  width: min(100%, 42rem);
+  height: auto;
+  margin-top: 1.25rem;
+  border-radius: 12px;
+}
+
+.setup-prompt {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  resize: vertical;
+}
+
 .setup-secondary-btn {
   display: inline-flex;
   align-items: center;

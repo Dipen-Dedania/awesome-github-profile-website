@@ -7,7 +7,7 @@ import Filters from './components/Filters.jsx';
 import ProfileCard from './components/ProfileCard.jsx';
 import LandingSection from './components/LandingSection.jsx';
 import ProfileBook from './components/ProfileBook.jsx';
-import SetupGuide from './components/SetupGuide.jsx';
+import SetupGuide, { setupFaq } from './components/SetupGuide.jsx';
 import FaqSection from './components/FaqSection.jsx';
 import SwipeView from './components/SwipeView.jsx';
 
@@ -89,27 +89,11 @@ const VIEW_SEO = {
   },
   setup: {
     title:
-      'How to Set Up GitHub Pages for Your Portfolio | Awesome GitHub Websites',
+      'How to Build a GitHub Pages Portfolio with vCard | Awesome GitHub Websites',
     description:
-      'Step-by-step guide to launch your GitHub profile website on GitHub Pages, from choosing a template to publishing and sharing your live site.',
+      'Customize the vCard portfolio template, add your own project, and deploy from a GitHub Pages branch. Includes a prompt for Claude Code or ChatGPT.',
     type: 'HowTo',
-    faq: [
-      {
-        question: 'How long does GitHub Pages take to publish changes?',
-        answer:
-          'Most deployments are available within a few minutes, though first-time setup can occasionally take up to around 10 minutes.',
-      },
-      {
-        question: 'Can I use a custom domain with GitHub Pages?',
-        answer:
-          'Yes. You can point your domain DNS to GitHub Pages and configure HTTPS support from repository settings.',
-      },
-      {
-        question: 'Do I need GitHub Actions for deployment?',
-        answer:
-          'Not always. You can publish from a branch and folder directly, or use GitHub Actions when your template needs a build step.',
-      },
-    ],
+    faq: setupFaq,
   },
 };
 
@@ -162,7 +146,6 @@ function stripBasePath(pathname) {
 function getPathForView(view) {
   const routePath = VIEW_PATHS[view] || VIEW_PATHS.landing;
   if (APP_BASE_PATH === '/') return routePath;
-  if (routePath === '/') return APP_BASE_PATH;
   return `${APP_BASE_PATH}${routePath}`;
 }
 
@@ -292,16 +275,12 @@ export default function App() {
   const mobileNavRef = useRef(null);
   const mobileToggleRef = useRef(null);
 
-  const navigateToView = useCallback((view, options = {}) => {
-    const { replace = false } = options;
+  const navigateToView = useCallback((view) => {
     const targetPath = getPathForView(view);
-    const currentPath = normalizePath(window.location.pathname);
+    const currentPath = window.location.pathname;
 
     if (currentPath !== targetPath) {
-      const historyAction = replace
-        ? window.history.replaceState
-        : window.history.pushState;
-      historyAction.call(window.history, { view }, '', targetPath);
+      window.history.pushState({ view }, '', targetPath);
     }
 
     setCurrentView(view);
@@ -382,30 +361,21 @@ export default function App() {
 
   // Keep UI state in sync with browser path and back/forward navigation.
   useEffect(() => {
-    const normalizedPath = normalizePath(window.location.pathname);
-    const inferredView = getViewFromPath(normalizedPath);
-
-    setCurrentView(inferredView);
-
-    if (
-      normalizedPath !== getPathForView('landing') &&
-      normalizedPath !== getPathForView('templates') &&
-      normalizedPath !== getPathForView('book') &&
-      normalizedPath !== getPathForView('swipe') &&
-      normalizedPath !== getPathForView('setup')
-    ) {
-      navigateToView('landing', { replace: true });
-    }
-
-    const handlePopState = () => {
-      setCurrentView(getViewFromPath(window.location.pathname));
+    const syncLocation = () => {
+      const { pathname, search, hash } = window.location;
+      const view = getViewFromPath(pathname);
+      const landingPath = getPathForView('landing');
+      if (view === 'landing' && pathname !== landingPath) {
+        window.history.replaceState(window.history.state, '', landingPath + search + hash);
+      }
+      setCurrentView(view);
     };
-
-    window.addEventListener('popstate', handlePopState);
+    syncLocation();
+    window.addEventListener('popstate', syncLocation);
     return () => {
-      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('popstate', syncLocation);
     };
-  }, [navigateToView]);
+  }, []);
 
   useEffect(() => {
     if (!isMobileMenuOpen) return undefined;
@@ -663,7 +633,7 @@ export default function App() {
             userStatsMap={userStatsMap}
           />
         ) : currentView === 'setup' ? (
-          <SetupGuide onBrowseTemplates={() => navigateToView('templates')} />
+          <SetupGuide templatesPath={getPathForView('templates')} />
         ) : (
           <>
             {/* Stats */}
@@ -744,7 +714,7 @@ export default function App() {
       <footer className='site-footer'>
         Made with ❤️ by{' '}
         <a
-          href='https://github.com/Dipen-Dedania'
+          href='https://dipen-dedania.github.io/'
           target='_blank'
           rel='noopener noreferrer'
         >

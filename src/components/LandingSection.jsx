@@ -59,8 +59,8 @@ export default function LandingSection({
           your New Resume<span className="hero-dot">.</span>
         </h1>
         <p className="hero-subtitle">
-          Stop sending static PDFs. Showcase your code, contributions, and
-          personality with a high-performance profile website.
+          Explore real GitHub portfolio websites, see them live, and browse the
+          source code for ideas you can use in your own portfolio.
         </p>
 
         <div className="cta-banner">

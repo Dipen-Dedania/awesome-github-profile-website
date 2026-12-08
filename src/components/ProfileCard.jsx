@@ -221,6 +221,11 @@ export default function ProfileCard({
       </div>
 
       <div className="card-actions">
+        {profile.id === 'vcard-personal-portfolio' && (
+          <a className="card-action-btn" href={`${import.meta.env.BASE_URL}github-pages-setup`}>
+            Build this portfolio step by step
+          </a>
+        )}
         {profile.siteUrl && (
           <a
             className="card-action-btn primary"
