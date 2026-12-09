@@ -7,10 +7,10 @@ The site is a free, open-source resource maintained by Dipen Dedania. All listed
 ## Pages
 
 - [Home](https://dipen-dedania.github.io/awesome-github-profile-website/): Landing page with the full curated gallery of GitHub profile websites, filterable by type, stack, and popularity.
-- [Templates](https://dipen-dedania.github.io/awesome-github-profile-website/templates): Reusable portfolio templates you can fork and deploy directly to GitHub Pages.
-- [Profile Book](https://dipen-dedania.github.io/awesome-github-profile-website/profile-book): A flip-book style visual browser of curated portfolio screenshots.
-- [Swipe](https://dipen-dedania.github.io/awesome-github-profile-website/swipe): Tinder-style card deck for quickly browsing and saving favorite portfolios.
-- [GitHub Pages Setup Guide](https://dipen-dedania.github.io/awesome-github-profile-website/github-pages-setup): Step-by-step guide to publishing a portfolio website on GitHub Pages, from choosing a template to going live.
+- [Templates](https://dipen-dedania.github.io/awesome-github-profile-website/templates/): Reusable portfolio templates you can fork and deploy directly to GitHub Pages.
+- [Profile Book](https://dipen-dedania.github.io/awesome-github-profile-website/profile-book/): A flip-book style visual browser of curated portfolio screenshots.
+- [Swipe](https://dipen-dedania.github.io/awesome-github-profile-website/swipe/): Tinder-style card deck for quickly browsing and saving favorite portfolios.
+- [GitHub Pages Setup Guide](https://dipen-dedania.github.io/awesome-github-profile-website/github-pages-setup/): Customize a vCard portfolio and publish it on GitHub Pages.
 
 ## Key facts
 

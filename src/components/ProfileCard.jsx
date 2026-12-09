@@ -1,3 +1,4 @@
+import { getPathForView } from '../pages.js';
 import { useEffect, useMemo, useState } from 'react';
 
 const LANG_COLORS = {
@@ -222,7 +223,7 @@ export default function ProfileCard({
 
       <div className="card-actions">
         {profile.id === 'vcard-personal-portfolio' && (
-          <a className="card-action-btn" href={`${import.meta.env.BASE_URL}github-pages-setup`}>
+          <a className="card-action-btn" href={getPathForView('setup')}>
             Build this portfolio step by step
           </a>
         )}

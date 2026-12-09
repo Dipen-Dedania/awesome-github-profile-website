@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { profiles } from './profiles.js';
 import { hydrateProfileStats } from './githubClient.js';
 import { getFirebaseCacheStatus } from './firebaseCache.js';
@@ -8,94 +8,12 @@ import ProfileCard from './components/ProfileCard.jsx';
 import LandingSection from './components/LandingSection.jsx';
 import ProfileBook from './components/ProfileBook.jsx';
 import SetupGuide, { setupFaq } from './components/SetupGuide.jsx';
+import { pages, getPathForView, getAbsoluteUrlForView, getViewFromPath } from './pages.js';
 import FaqSection from './components/FaqSection.jsx';
 import SwipeView from './components/SwipeView.jsx';
 
-import logo from './assets/logo.png';
-
-const VIEW_PATHS = {
-  landing: '/',
-  templates: '/templates',
-  book: '/profile-book',
-  swipe: '/swipe',
-  setup: '/github-pages-setup',
-};
-const SITE_ORIGIN = (
-  import.meta.env.VITE_SITE_URL || 'https://dipen-dedania.github.io'
-).replace(/\/+$/, '');
-const APP_BASE_PATH = normalizePath(import.meta.env.BASE_URL || '/');
 const SITE_NAME = 'Awesome GitHub Websites';
-const SOCIAL_IMAGE_URL = getAssetUrl('/screenshots/aarshap.png');
-
-const VIEW_SEO = {
-  landing: {
-    title:
-      'Awesome GitHub Websites | Curated GitHub Profile & Portfolio Inspiration',
-    description:
-      'Discover hand-picked GitHub-hosted profile websites and portfolio inspiration. Explore standout examples, source links, and design ideas.',
-    type: 'WebPage',
-    faq: [
-      {
-        question: 'What is the fastest way to create a GitHub profile website?',
-        answer:
-          'Pick a template, customize your content, and publish it through GitHub Pages. Most developers can launch a first version in under a day.',
-      },
-      {
-        question: 'Are these examples free to use?',
-        answer:
-          'Many projects are open source. Always review each repository license before reusing code, design assets, or branding.',
-      },
-      {
-        question: 'Do I need React or a framework to launch on GitHub Pages?',
-        answer:
-          'No. You can deploy plain HTML/CSS/JS or any static output from frameworks like React, Next.js static export, Astro, and Vue.',
-      },
-    ],
-  },
-  templates: {
-    title: 'GitHub Profile Website Templates | Awesome GitHub Websites',
-    description:
-      'Browse a curated templates gallery for GitHub profile websites. Filter by style, stack, and popularity to find the best starter for your portfolio.',
-    type: 'CollectionPage',
-    faq: [
-      {
-        question: 'How do I choose the right template?',
-        answer:
-          'Choose a template that matches your content volume, preferred tech stack, and maintenance effort. Start simple and iterate after launch.',
-      },
-      {
-        question: 'Can I deploy template forks directly on GitHub Pages?',
-        answer:
-          'Yes. Fork or clone the template repository, update content, push your changes, and enable GitHub Pages from repository settings.',
-      },
-      {
-        question: 'What should I customize first in a portfolio template?',
-        answer:
-          'Start with your bio, project highlights, social links, and personal branding such as colors, avatar, and contact details.',
-      },
-    ],
-  },
-  book: {
-    title: 'Profile Book | Awesome GitHub Websites',
-    description:
-      'Flip through a visual book of curated GitHub profile websites and developer portfolios to discover modern design patterns and ideas.',
-    type: 'WebPage',
-  },
-  swipe: {
-    title: 'Swipe GitHub Portfolio Websites | Awesome GitHub Websites',
-    description:
-      'Browse curated GitHub portfolio websites in a Tinder-style card deck. Like favorites, skip others, and save portfolio inspiration locally.',
-    type: 'CollectionPage',
-  },
-  setup: {
-    title:
-      'How to Build a GitHub Pages Portfolio with vCard | Awesome GitHub Websites',
-    description:
-      'Customize the vCard portfolio template, add your own project, and deploy from a GitHub Pages branch. Includes a prompt for Claude Code or ChatGPT.',
-    type: 'HowTo',
-    faq: setupFaq,
-  },
-};
+const SOCIAL_IMAGE_URL = getAbsoluteUrlForView('landing') + 'screenshots/aarshap.png';
 
 const TEMPLATES_FAQ_ITEMS = [
   {
@@ -114,54 +32,6 @@ const TEMPLATES_FAQ_ITEMS = [
       'Only if you can maintain it. A polished portfolio with strong projects is better than an empty blog.',
   },
 ];
-
-function normalizePath(pathname) {
-  if (!pathname) return '/';
-  if (pathname.length > 1 && pathname.endsWith('/')) {
-    return pathname.slice(0, -1);
-  }
-  return pathname;
-}
-
-function getViewFromPath(pathname) {
-  const normalizedPath = normalizePath(pathname);
-  const routePath = stripBasePath(normalizedPath);
-
-  if (routePath === VIEW_PATHS.book) return 'book';
-  if (routePath === VIEW_PATHS.swipe) return 'swipe';
-  if (routePath === VIEW_PATHS.setup) return 'setup';
-  if (routePath === VIEW_PATHS.templates) return 'templates';
-  return 'landing';
-}
-
-function stripBasePath(pathname) {
-  if (APP_BASE_PATH === '/') return pathname;
-  if (pathname === APP_BASE_PATH) return '/';
-  if (pathname.startsWith(`${APP_BASE_PATH}/`)) {
-    return pathname.slice(APP_BASE_PATH.length) || '/';
-  }
-  return pathname;
-}
-
-function getPathForView(view) {
-  const routePath = VIEW_PATHS[view] || VIEW_PATHS.landing;
-  if (APP_BASE_PATH === '/') return routePath;
-  return `${APP_BASE_PATH}${routePath}`;
-}
-
-function getAssetUrl(assetPath) {
-  const normalizedAssetPath = assetPath.startsWith('/')
-    ? assetPath
-    : `/${assetPath}`;
-  if (APP_BASE_PATH === '/') {
-    return `${SITE_ORIGIN}${normalizedAssetPath}`;
-  }
-  return `${SITE_ORIGIN}${APP_BASE_PATH}${normalizedAssetPath}`;
-}
-
-function getAbsoluteUrlForView(view) {
-  return `${SITE_ORIGIN}${getPathForView(view)}`;
-}
 
 function setMetaTag(attr, key, content) {
   let tag = document.head.querySelector(`meta[${attr}="${key}"]`);
@@ -235,11 +105,12 @@ function buildSeoJsonLd(view, seo) {
     },
   ];
 
-  if (seo.faq?.length) {
+  const faq = view === 'setup' ? setupFaq : seo.faq;
+  if (faq?.length) {
     objects.push({
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
-      mainEntity: seo.faq.map((item) => ({
+      mainEntity: faq.map((item) => ({
         '@type': 'Question',
         name: item.question,
         acceptedAnswer: {
@@ -253,7 +124,7 @@ function buildSeoJsonLd(view, seo) {
   return objects;
 }
 
-export default function App() {
+export default function App({ initialView }) {
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
@@ -268,7 +139,7 @@ export default function App() {
   });
   const [isHydratingStats, setIsHydratingStats] = useState(true);
   const [currentView, setCurrentView] = useState(() =>
-    getViewFromPath(window.location.pathname),
+    initialView ?? getViewFromPath(window.location.pathname) ?? 'landing',
   );
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const debounceTimer = useRef(null);
@@ -285,6 +156,13 @@ export default function App() {
 
     setCurrentView(view);
   }, []);
+
+  function followNavLink(event, view) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    setIsMobileMenuOpen(false);
+    navigateToView(view);
+  }
 
   // Debounce search
   const handleSearchChange = useCallback((value) => {
@@ -364,9 +242,10 @@ export default function App() {
     const syncLocation = () => {
       const { pathname, search, hash } = window.location;
       const view = getViewFromPath(pathname);
-      const landingPath = getPathForView('landing');
-      if (view === 'landing' && pathname !== landingPath) {
-        window.history.replaceState(window.history.state, '', landingPath + search + hash);
+      if (!view) return;
+      const preferredPath = getPathForView(view);
+      if (pathname !== preferredPath) {
+        window.history.replaceState(window.history.state, '', preferredPath + search + hash);
       }
       setCurrentView(view);
     };
@@ -425,7 +304,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const seo = VIEW_SEO[currentView] || VIEW_SEO.landing;
+    const seo = pages[currentView];
     const canonicalUrl = getAbsoluteUrlForView(currentView);
 
     document.title = seo.title;
@@ -507,15 +386,13 @@ export default function App() {
       {/* Header */}
       <header className='site-header'>
         <div className='header-inner'>
-          <div
+          <a
+            href={getPathForView('landing')}
             className='header-brand'
-            onClick={() => {
-              setIsMobileMenuOpen(false);
-              navigateToView('landing');
-            }}
+            onClick={(event) => followNavLink(event, 'landing')}
           >
             <div className='header-icon'>
-              <img src={logo} alt='Logo' />
+              <img src={import.meta.env.BASE_URL + 'logo.png'} alt='Logo' />
             </div>
             <div>
               <h1 className='header-title'>Awesome GitHub Websites</h1>
@@ -523,7 +400,7 @@ export default function App() {
                 Curated gallery of GitHub-hosted profile sites &amp; templates
               </p>
             </div>
-          </div>
+          </a>
 
           <button
             type='button'
@@ -547,22 +424,14 @@ export default function App() {
             <a
               className={`nav-link ${currentView === 'templates' ? 'active' : ''}`}
               href={getPathForView('templates')}
-              onClick={(event) => {
-                event.preventDefault();
-                setIsMobileMenuOpen(false);
-                navigateToView('templates');
-              }}
+              onClick={(event) => followNavLink(event, 'templates')}
             >
               Templates Gallery
             </a>
             <a
               className={`nav-link ${currentView === 'book' ? 'active' : ''}`}
               href={getPathForView('book')}
-              onClick={(event) => {
-                event.preventDefault();
-                setIsMobileMenuOpen(false);
-                navigateToView('book');
-              }}
+              onClick={(event) => followNavLink(event, 'book')}
               id='profile-book-nav'
             >
               Profile Book
@@ -570,22 +439,14 @@ export default function App() {
             <a
               className={`nav-link ${currentView === 'swipe' ? 'active' : ''}`}
               href={getPathForView('swipe')}
-              onClick={(event) => {
-                event.preventDefault();
-                setIsMobileMenuOpen(false);
-                navigateToView('swipe');
-              }}
+              onClick={(event) => followNavLink(event, 'swipe')}
             >
               Swipe
             </a>
             <a
               className={`nav-link ${currentView === 'setup' ? 'active' : ''}`}
               href={getPathForView('setup')}
-              onClick={(event) => {
-                event.preventDefault();
-                setIsMobileMenuOpen(false);
-                navigateToView('setup');
-              }}
+              onClick={(event) => followNavLink(event, 'setup')}
             >
               Setup GitHub Pages
             </a>

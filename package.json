@@ -9,7 +9,7 @@
     "sync:github-cache": "node scripts/sync-github-cache.js",
     "prebuild": "npm run extract && npm run generate:screenshots",
     "dev": "npm run prebuild && vite",
-    "build": "vite build",
+    "build": "vite build --manifest && node scripts/render-pages.js",
     "preview": "vite preview",
     "deploy": "npm run build && npx -y gh-pages -d dist"
   },

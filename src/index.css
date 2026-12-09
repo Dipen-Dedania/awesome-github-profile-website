@@ -1113,6 +1113,8 @@ body::before {
 
 .header-brand {
   display: flex;
+  text-decoration: none;
+  color: inherit;
   align-items: center;
   gap: 1rem;
   cursor: pointer;

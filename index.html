@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="./vite.svg" />
+    <link rel="icon" type="image/png" href="./logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Curated gallery of awesome GitHub-hosted profile sites & templates. Discover beautiful developer portfolios with live demos, source code, and GitHub stats." />
     <meta name="keywords" content="github profile, developer portfolio, github pages, personal website, portfolio template" />
@@ -25,27 +25,6 @@
     <title>Awesome GitHub Websites</title>
   </head>
   <body>
-    <script>
-      (function () {
-        var search = window.location.search;
-        if (!search || search.length < 2 || search.charAt(1) !== '/') return;
-
-        var decoded = search
-          .slice(1)
-          .split('&')
-          .map(function (part, index) {
-            if (index === 0) return part;
-            return part.replace(/~and~/g, '&');
-          })
-          .join('?');
-
-        window.history.replaceState(
-          null,
-          '',
-          window.location.pathname.slice(0, -1) + decoded + window.location.hash,
-        );
-      })();
-    </script>
     <div id="root"></div>
     <script type="module" src="./src/main.jsx"></script>
   </body>

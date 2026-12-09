@@ -110,7 +110,7 @@ npm run sync:github-cache
 The command skips records that are newer than one week.
 
 ### Deploying
-The project is configured with **GitHub Actions**. Simply push your changes to the `master` branch, and it will automatically deploy to GitHub Pages.
+`npm run build` uses the routes in `src/pages.js` to generate each page’s HTML and `dist/sitemap.xml`. GitHub Actions tests the built site on pull requests and pushes to `master`. On `master`, it deploys the tested artifact to GitHub Pages after the direct URL, reload, navigation, and sitemap checks pass.
 
 There is also a scheduled workflow that refreshes the Firebase cache daily.
 
